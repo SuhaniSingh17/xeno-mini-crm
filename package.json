@@ -1,0 +1,14 @@
+{
+  "name": "xeno-mini-crm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-native Mini CRM — Campaign Copilot",
+  "scripts": {
+    "dev:crm": "cd crm-service && npm run dev",
+    "dev:channel": "cd channel-service && npm run dev",
+    "dev:frontend": "cd frontend && npm run dev",
+    "setup": "npm install --prefix crm-service && npm install --prefix channel-service && npm install --prefix frontend",
+    "db:push": "cd crm-service && npx prisma db push",
+    "db:seed": "cd crm-service && node src/prisma/seed.js"
+  }
+}

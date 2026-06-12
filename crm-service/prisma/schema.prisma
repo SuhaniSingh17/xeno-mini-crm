@@ -1,0 +1,105 @@
+// This is your Prisma schema file
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id             String   @id @default(uuid())
+  name           String
+  email          String   @unique
+  phone          String?
+  city           String?
+  totalSpend     Float    @default(0)
+  orderCount     Int      @default(0)
+  lastOrderDate  DateTime?
+  tags           String   @default("[]") // JSON array stored as string
+  segment        String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  orders         Order[]
+  communications Communication[]
+
+  @@map("customers")
+}
+
+model Order {
+  id          String   @id @default(uuid())
+  customerId  String
+  amount      Float
+  items       String   @default("[]") // JSON array
+  category    String?
+  status      String   @default("completed")
+  orderedAt   DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@map("orders")
+}
+
+model Segment {
+  id            String   @id @default(uuid())
+  name          String
+  description   String?
+  rules         String   @default("[]") // JSON array of rule objects
+  customerCount Int      @default(0)
+  createdBy     String   @default("manual") // "manual" | "ai"
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  campaigns     Campaign[]
+
+  @@map("segments")
+}
+
+model Campaign {
+  id           String   @id @default(uuid())
+  name         String
+  segmentId    String
+  channel      String   // "WhatsApp" | "Email" | "SMS" | "RCS"
+  message      String
+  status       String   @default("draft") // "draft" | "scheduled" | "running" | "completed" | "failed"
+  scheduledAt  DateTime?
+  sentAt       DateTime?
+  completedAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  segment      Segment  @relation(fields: [segmentId], references: [id])
+  communications Communication[]
+
+  @@map("campaigns")
+}
+
+model Communication {
+  id           String    @id @default(uuid())
+  campaignId   String
+  customerId   String
+  channel      String
+  message      String    // personalised message for this recipient
+  status       String    @default("queued") // "queued"|"sent"|"delivered"|"opened"|"clicked"|"failed"
+  
+  // Timestamps for each lifecycle event
+  queuedAt     DateTime  @default(now())
+  sentAt       DateTime?
+  deliveredAt  DateTime?
+  openedAt     DateTime?
+  clickedAt    DateTime?
+  failedAt     DateTime?
+  failureReason String?
+
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  campaign     Campaign  @relation(fields: [campaignId], references: [id])
+  customer     Customer  @relation(fields: [customerId], references: [id])
+
+  @@map("communications")
+}

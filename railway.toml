@@ -1,0 +1,65 @@
+# railway.toml
+# Deploy all 3 services from one repo on Railway
+# Docs: https://docs.railway.app/reference/config-as-code
+
+[build]
+  builder = "NIXPACKS"
+
+[[services]]
+  name = "crm-service"
+  source = "crm-service"
+
+  [services.build]
+    buildCommand = "npm install && npx prisma generate && npx prisma db push"
+
+  [services.deploy]
+    startCommand = "node src/prisma/seed.js && node src/index.js"
+    healthcheckPath = "/health"
+    restartPolicyType = "ON_FAILURE"
+    restartPolicyMaxRetries = 3
+
+  [[services.variables]]
+    name = "NODE_ENV"
+    value = "production"
+
+  [[services.variables]]
+    name = "DATABASE_URL"
+    value = "${{Postgres.DATABASE_URL}}"
+
+  [[services.variables]]
+    name = "CHANNEL_SERVICE_URL"
+    value = "${{channel-service.RAILWAY_PUBLIC_DOMAIN}}"
+
+  [[services.variables]]
+    name = "CRM_RECEIPT_URL"
+    value = "${{crm-service.RAILWAY_PUBLIC_DOMAIN}}"
+
+[[services]]
+  name = "channel-service"
+  source = "channel-service"
+
+  [services.build]
+    buildCommand = "npm install"
+
+  [services.deploy]
+    startCommand = "node src/index.js"
+    healthcheckPath = "/health"
+    restartPolicyType = "ON_FAILURE"
+
+  [[services.variables]]
+    name = "NODE_ENV"
+    value = "production"
+
+[[services]]
+  name = "frontend"
+  source = "frontend"
+
+  [services.build]
+    buildCommand = "npm install && npm run build"
+
+  [services.deploy]
+    startCommand = "npx serve dist -p $PORT"
+
+  [[services.variables]]
+    name = "VITE_API_URL"
+    value = "${{crm-service.RAILWAY_PUBLIC_DOMAIN}}"
