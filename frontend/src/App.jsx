@@ -13,7 +13,12 @@ export default function App() {
     <BrowserRouter>
       <div className="flex h-screen overflow-hidden bg-ink-50">
         <Sidebar />
+
         <main className="flex-1 overflow-y-auto">
+          
+          {/* Toast should be OUTSIDE Routes */}
+          <Toaster position="top-right" />
+
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/customers" element={<Customers />} />
@@ -21,9 +26,8 @@ export default function App() {
             <Route path="/campaigns" element={<Campaigns />} />
             <Route path="/analytics" element={<Analytics />} />
             <Route path="/copilot" element={<Copilot />} />
-            <Toaster position="top-right" />
-          <Routes />
           </Routes>
+
         </main>
       </div>
     </BrowserRouter>
